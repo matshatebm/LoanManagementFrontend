@@ -16,8 +16,11 @@ function App() {
   const [address, setAddress] = useState("")
 
   const [customers, setCustomers] = useState([])
+  const [searchTerm, setSearchTerm] = useState("")
+
   const [selectedCustomer, setSelectedCustomer] = useState(null)
   const [error, setError] = useState("")
+  const [showCustomerForm, setShowCustomerForm] = useState(false)
 
   useEffect(() => {
     fetch("http://localhost:8080/customers")
@@ -66,6 +69,8 @@ function App() {
           setEmail("")
           setAddress("")
 
+          setShowCustomerForm(false)
+
         })
         .catch(error => {
           setError("Unable to connect to the server. Please try again")
@@ -76,6 +81,7 @@ function App() {
     setActivePage(page)
     setSidebarOpen(false)
     setSelectedCustomer(null)
+    setShowCustomerForm(false)
   }
 
   return (
@@ -84,7 +90,16 @@ function App() {
         <aside className={sidebarOpen ? "sidebar open" : "sidebar"}>
 
           <div className="sidebar-logo">
+
             <h2>Loan Platform</h2>
+
+            <button
+                className="close-sidebar-button"
+                onClick={() => setSidebarOpen(false)}
+            >
+              ×
+            </button>
+
           </div>
 
           <nav>
@@ -199,92 +214,189 @@ function App() {
 
             {activePage === "Customers" && (
 
-                <div>
+                <div className="customers-page">
 
-                  <h2>Add Customer</h2>
-
-                  {error && <p>{error}</p>}
-
-                  <form onSubmit={addCustomer}>
-
+                  <div className="customers-header">
                     <div>
-                      <label>First Name:</label>
+                      <h2>Customer Management</h2>
+                      <p>Manage your registered customers.</p>
+                    </div>
+                  </div>
+
+                  {showCustomerForm && (
+
+                      <div className="modal-overlay">
+
+                        <div className="customer-modal">
+
+                          <div className="modal-header">
+                            <h2>Add New Customer</h2>
+
+                            <button
+                                className="close-button"
+                                onClick={() => setShowCustomerForm(false)}
+                            >
+                              ×
+                            </button>
+                          </div>
+
+                          {error && <p className="error-message">{error}</p>}
+
+                          <form onSubmit={addCustomer}>
+
+                            <div>
+                              <label>First Name:</label>
+                              <input
+                                  type="text"
+                                  value={firstName}
+                                  onChange={(event) => setFirstName(event.target.value)}
+                                  required
+                              />
+                            </div>
+
+                            <div>
+                              <label>Last Name:</label>
+                              <input
+                                  type="text"
+                                  value={lastName}
+                                  onChange={(event) => setLastName(event.target.value)}
+                                  required
+                              />
+                            </div>
+
+                            <div>
+                              <label>Phone Number:</label>
+                              <input
+                                  type="text"
+                                  value={phoneNumber}
+                                  onChange={(event) => setPhoneNumber(event.target.value)}
+                                  required
+                              />
+                            </div>
+
+                            <div>
+                              <label>ID Number:</label>
+                              <input
+                                  type="text"
+                                  value={idNumber}
+                                  onChange={(event) => setIdNumber(event.target.value)}
+                                  required
+                              />
+                            </div>
+
+                            <div>
+                              <label>Email:</label>
+                              <input
+                                  type="email"
+                                  value={email}
+                                  onChange={(event) => setEmail(event.target.value)}
+                              />
+                            </div>
+
+                            <div>
+                              <label>Address:</label>
+                              <input
+                                  type="text"
+                                  value={address}
+                                  onChange={(event) => setAddress(event.target.value)}
+                              />
+                            </div>
+
+                            <div className="modal-actions">
+                              <button
+                                  type="button"
+                                  className="cancel-button"
+                                  onClick={() => setShowCustomerForm(false)}
+                              >
+                                Cancel
+                              </button>
+
+                              <button type="submit">
+                                Save Customer
+                              </button>
+                            </div>
+
+                          </form>
+
+                        </div>
+
+                      </div>
+
+                  )}
+
+                  <div className="customer-table-panel">
+
+                    <div className="customer-list-header">
+
+                      <h2>Registered Customers</h2>
+
+                    </div>
+
+                    <div className="customer-list-actions">
+
                       <input
                           type="text"
-                          value={firstName}
-                          onChange={(event) => setFirstName(event.target.value)}
-                          required
+                          placeholder="Search customers..."
+                          value={searchTerm}
+                          onChange={(event) => setSearchTerm(event.target.value)}
                       />
+
+                      <button
+                          className="add-customer-button"
+                          onClick={() => setShowCustomerForm(true)}
+                      >
+                        + Add Customer
+                      </button>
+
                     </div>
 
-                    <div>
-                      <label>Last Name:</label>
-                      <input
-                          type="text"
-                          value={lastName}
-                          onChange={(event) => setLastName(event.target.value)}
-                          required
-                      />
-                    </div>
+                    <table className="customer-table">
 
-                    <div>
-                      <label>Phone Number:</label>
-                      <input
-                          type="text"
-                          value={phoneNumber}
-                          onChange={(event) => setPhoneNumber(event.target.value)}
-                          required
-                      />
-                    </div>
+                      <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Customer Name</th>
+                        <th>Phone Number</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                      </tr>
+                      </thead>
 
-                    <div>
-                      <label>ID Number:</label>
-                      <input
-                          type="text"
-                          value={idNumber}
-                          onChange={(event) => setIdNumber(event.target.value)}
-                          required
-                      />
-                    </div>
+                      <tbody>
 
-                    <div>
-                      <label>Email:</label>
-                      <input
-                          type="email"
-                          value={email}
-                          onChange={(event) => setEmail(event.target.value)}
-                      />
-                    </div>
+                      {customers.length === 0 && (
+                          <tr>
+                            <td colSpan="5">
+                              No customers registered yet.
+                            </td>
+                          </tr>
+                      )}
 
-                    <div>
-                      <label>Address:</label>
-                      <input
-                          type="text"
-                          value={address}
-                          onChange={(event) => setAddress(event.target.value)}
-                      />
-                    </div>
+                      {customers.filter((customer) =>
+                          customer.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          customer.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          customer.phoneNumber.includes(searchTerm)
+                      ).map((customer) => (
+                          <Customer
+                              key={customer.id}
+                              id={customer.id}
+                              firstName={customer.firstName}
+                              lastName={customer.lastName}
+                              phoneNumber={customer.phoneNumber}
+                              email={customer.email}
+                              onView={() => setSelectedCustomer(customer)}
+                          />
+                      ))}
 
-                    <button type="submit">Add Customer</button>
+                      </tbody>
 
-                  </form>
+                    </table>
 
-                  <h2>Customer List</h2>
-
-                  {customers.map((customer) => (
-                      <Customer
-                          key={customer.id}
-                          id={customer.id}
-                          firstName={customer.firstName}
-                          lastName={customer.lastName}
-                          phoneNumber={customer.phoneNumber}
-                          email={customer.email}
-                          onView={() => setSelectedCustomer(customer)}
-                      />
-                  ))}
+                  </div>
 
                   {selectedCustomer && (
-                      <div>
+                      <div className="customer-details-panel">
+
                         <h2>Customer Details</h2>
 
                         <p>Customer ID: {selectedCustomer.id}</p>
@@ -298,11 +410,17 @@ function App() {
                         <button onClick={() => setSelectedCustomer(null)}>
                           Close Details
                         </button>
+
                       </div>
                   )}
 
                 </div>
+
             )}
+
+
+
+
 
             {activePage === "Loans" && (
                 <p>Loan management will be built here.</p>
