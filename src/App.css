@@ -383,11 +383,12 @@
 
 /* Customer details */
 .customer-details-panel {
-  background-color: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
+  background-color: #f0f6ff;
+  border: 2px solid #24569a;
+  border-radius: 10px;
   padding: 25px;
-  margin-top: 20px;
+  margin-top: 25px;
+  box-shadow: 0 4px 12px rgba(36, 86, 154, 0.12);
 }
 
 .customer-details-panel p {

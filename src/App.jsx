@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Customer from './Customer.jsx'
 import './App.css'
 
@@ -22,11 +22,24 @@ function App() {
   const [error, setError] = useState("")
   const [showCustomerForm, setShowCustomerForm] = useState(false)
 
+  const customerDetailsRef = useRef(null)
+
   useEffect(() => {
     fetch("http://localhost:8080/customers")
         .then(response => response.json())
         .then(data => setCustomers(data))
   }, [])
+
+  useEffect(() => {
+
+    if (selectedCustomer) {
+      customerDetailsRef.current.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      })
+    }
+
+  }, [selectedCustomer])
 
   function addCustomer(event) {
 
@@ -373,8 +386,7 @@ function App() {
                       )}
 
                       {customers.filter((customer) =>
-                          customer.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          customer.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          (customer.firstName + " " + customer.lastName).toLowerCase().includes(searchTerm.toLowerCase()) ||
                           customer.phoneNumber.includes(searchTerm)
                       ).map((customer) => (
                           <Customer
@@ -395,7 +407,7 @@ function App() {
                   </div>
 
                   {selectedCustomer && (
-                      <div className="customer-details-panel">
+                      <div className="customer-details-panel" ref={customerDetailsRef}>
 
                         <h2>Customer Details</h2>
 
