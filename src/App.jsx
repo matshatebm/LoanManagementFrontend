@@ -19,6 +19,8 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("")
 
   const [selectedCustomer, setSelectedCustomer] = useState(null)
+  const [editingCustomer, setEditingCustomer] = useState(null)
+
   const [error, setError] = useState("")
   const [showCustomerForm, setShowCustomerForm] = useState(false)
 
@@ -40,6 +42,22 @@ function App() {
     }
 
   }, [selectedCustomer])
+
+  useEffect(() => {
+
+    if (editingCustomer) {
+
+      setFirstName(editingCustomer.firstName)
+      setLastName(editingCustomer.lastName)
+      setPhoneNumber(editingCustomer.phoneNumber)
+      setIdNumber(editingCustomer.idNumber)
+      setEmail(editingCustomer.email)
+      setAddress(editingCustomer.address)
+
+      setShowCustomerForm(true)
+    }
+
+  }, [editingCustomer])
 
   function addCustomer(event) {
 
@@ -82,13 +100,89 @@ function App() {
           setEmail("")
           setAddress("")
 
-          setShowCustomerForm(false)
+          closeCustomerForm()
 
         })
         .catch(error => {
           setError("Unable to connect to the server. Please try again")
         })
   }
+
+
+  function updateCustomer(event) {
+
+    event.preventDefault()
+    setError("")
+
+    const updatedCustomer = {
+      firstName: firstName,
+      lastName: lastName,
+      phoneNumber: phoneNumber,
+      idNumber: idNumber,
+      email: email,
+      address: address
+    }
+
+    fetch(`http://localhost:8080/customers/${editingCustomer.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(updatedCustomer)
+    })
+        .then(response => {
+
+          if (!response.ok) {
+            throw new Error("Unable to update customer.")
+          }
+
+          return response.json()
+
+        })
+        .then(data => {
+
+          setCustomers(customers.map(customer => {
+
+            if (customer.id === data.id) {
+              return data
+            }
+
+            return customer
+
+          }))
+
+          setSelectedCustomer(data)
+          setEditingCustomer(null)
+          closeCustomerForm()
+
+          setFirstName("")
+          setLastName("")
+          setPhoneNumber("")
+          setIdNumber("")
+          setEmail("")
+          setAddress("")
+
+        })
+        .catch(error => {
+          setError("Unable to update customer. Please try again.")
+        })
+  }
+
+  function closeCustomerForm() {
+
+    setShowCustomerForm(false)
+    setEditingCustomer(null)
+    setError("")
+
+    setFirstName("")
+    setLastName("")
+    setPhoneNumber("")
+    setIdNumber("")
+    setEmail("")
+    setAddress("")
+
+  }
+
 
   function changePage(page) {
     setActivePage(page)
@@ -243,11 +337,11 @@ function App() {
                         <div className="customer-modal">
 
                           <div className="modal-header">
-                            <h2>Add New Customer</h2>
+                            <h2>{editingCustomer ? "Edit Customer" : "Add New Customer"}</h2>
 
                             <button
                                 className="close-button"
-                                onClick={() => setShowCustomerForm(false)}
+                                onClick={closeCustomerForm}
                             >
                               ×
                             </button>
@@ -255,7 +349,7 @@ function App() {
 
                           {error && <p className="error-message">{error}</p>}
 
-                          <form onSubmit={addCustomer}>
+                          <form onSubmit={editingCustomer ? updateCustomer : addCustomer}>
 
                             <div>
                               <label>First Name:</label>
@@ -319,13 +413,13 @@ function App() {
                               <button
                                   type="button"
                                   className="cancel-button"
-                                  onClick={() => setShowCustomerForm(false)}
+                                  onClick={closeCustomerForm}
                               >
                                 Cancel
                               </button>
 
                               <button type="submit">
-                                Save Customer
+                                {editingCustomer ? "Update Customer" : "Save Customer"}
                               </button>
                             </div>
 
@@ -419,9 +513,17 @@ function App() {
                         <p>Email: {selectedCustomer.email}</p>
                         <p>Address: {selectedCustomer.address}</p>
 
-                        <button onClick={() => setSelectedCustomer(null)}>
-                          Close Details
-                        </button>
+                        <div className="customer-details-actions">
+
+                          <button onClick={() => setEditingCustomer(selectedCustomer)}>
+                            Edit Customer
+                          </button>
+
+                          <button onClick={() => setSelectedCustomer(null)}>
+                            Close Details
+                          </button>
+
+                        </div>
 
                       </div>
                   )}
