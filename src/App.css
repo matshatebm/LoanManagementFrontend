@@ -496,6 +496,23 @@
 
 .customer-details-actions {
   display: flex;
-  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
   margin-top: 20px;
+}
+
+.customer-details-left {
+  display: flex;
+  gap: 10px;
+}
+
+.delete-customer-button {
+  background-color: #dc3545 !important;
+  color: white !important;
+  border: 1px solid #dc3545 !important;
+}
+
+.delete-customer-button:hover {
+  background-color: #b02a37 !important;
+  border-color: #b02a37 !important;
 }

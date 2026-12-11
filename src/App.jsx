@@ -183,6 +183,32 @@ function App() {
 
   }
 
+  function deleteCustomer() {
+    const confirmDelete = window.confirm(
+        "Are you sure you want to delete this customer?"
+    )
+
+    if (confirmDelete) {
+      fetch(`http://localhost:8080/customers/${selectedCustomer.id}`, {
+        method: "DELETE"
+      })
+          .then(response => {
+            if (!response.ok) {
+              throw new Error("Unable to delete customer.")
+            }
+
+            setCustomers(customers.filter(customer => {
+              return customer.id !== selectedCustomer.id
+            }))
+
+            setSelectedCustomer(null)
+          })
+          .catch(error => {
+            alert("Unable to delete customer. Please try again.")
+          })
+    }
+  }
+
 
   function changePage(page) {
     setActivePage(page)
@@ -515,12 +541,21 @@ function App() {
 
                         <div className="customer-details-actions">
 
-                          <button onClick={() => setEditingCustomer(selectedCustomer)}>
-                            Edit Customer
-                          </button>
+                          <div className="customer-details-left">
+                            <button onClick={() => setEditingCustomer(selectedCustomer)}>
+                              Edit Customer
+                            </button>
 
-                          <button onClick={() => setSelectedCustomer(null)}>
-                            Close Details
+                            <button onClick={() => setSelectedCustomer(null)}>
+                              Close Details
+                            </button>
+                          </div>
+
+                          <button
+                              className="delete-customer-button"
+                              onClick={deleteCustomer}
+                          >
+                            🗑 Delete Customer
                           </button>
 
                         </div>
